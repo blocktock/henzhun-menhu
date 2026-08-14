@@ -1,5 +1,5 @@
 const KEY = "hengzhun-leads";
-const MAIL_TO = (window.MENHU_CONFIG && window.MENHU_CONFIG.mailTo) || "";
+const API_URL = (window.MENHU_CONFIG && window.MENHU_CONFIG.apiUrl) || "/api/apply";
 
 const toast = document.getElementById("toast");
 const leadModal = document.getElementById("lead-modal");
@@ -26,55 +26,28 @@ function saveLead(entry) {
   localStorage.setItem(KEY, JSON.stringify(list));
 }
 
-function fieldLabel(key) {
-  const map = {
-    name: "联系人",
-    title: "职务",
-    phone: "联系电话",
-    email: "工作邮箱",
-    org: "单位名称",
-    type: "实验室类型",
-    current: "目前管理方式",
-    volume: "样品规模",
-    priority: "最想先解决的事",
-    pilot: "试点科室",
-    need: "补充说明",
-    kind: "申请类型",
-  };
-  return map[key] || key;
-}
-
 async function sendToMail(entry) {
-  if (!MAIL_TO || MAIL_TO.includes("YOUR_QQ")) {
-    throw new Error("请先在 assets/js/config.js 中填写你的 QQ 邮箱");
-  }
-
-  const payload = {
-    _subject: `【衡准LIMS共建申请】${entry.org || ""} - ${entry.name || ""}`,
-    _template: "table",
-    _captcha: "false",
-    kind: entry.kind || "pilot",
-  };
-
-  Object.keys(entry).forEach((key) => {
-    if (key === "kind") return;
-    payload[fieldLabel(key)] = entry[key] || "（未填）";
-  });
-
-  const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(MAIL_TO)}`, {
+  const res = await fetch(API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(entry),
   });
 
-  if (!res.ok) {
-    throw new Error("邮件发送失败");
+  let payload = {};
+  try {
+    payload = await res.json();
+  } catch (_) {
+    payload = {};
   }
 
-  return res.json();
+  if (!res.ok || payload.ok === false) {
+    throw new Error(payload.error || "邮件发送失败");
+  }
+
+  return payload;
 }
 
 document.querySelectorAll("[data-open]").forEach((btn) => {

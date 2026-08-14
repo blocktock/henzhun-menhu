@@ -1,4 +1,4 @@
-// 改成你的 QQ 邮箱（首次提交后，该邮箱会收到 FormSubmit 激活邮件，点开确认后才能正式收信）
+// 前端只调本站接口；QQ 邮箱账号与授权码写在服务器端 server_config.json
 window.MENHU_CONFIG = {
-  mailTo: "811101358@qq.com",
+  apiUrl: "/api/apply",
 };
